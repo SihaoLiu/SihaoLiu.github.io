@@ -11,15 +11,6 @@ document.querySelectorAll(".work-figure a").forEach((link) => {
     if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     const figure = link.querySelector("svg").cloneNode(true);
-    figure.querySelectorAll("clipPath[id]").forEach((mask) => {
-      const originalId = mask.id;
-      mask.id = originalId + "-viewer";
-      figure.querySelectorAll("[clip-path]").forEach((layer) => {
-        if (layer.getAttribute("clip-path") === `url(#${originalId})`) {
-          layer.setAttribute("clip-path", `url(#${mask.id})`);
-        }
-      });
-    });
     enlargedFigure.replaceChildren(figure);
     originalFigure.href = link.href;
     figureViewer.showModal();
