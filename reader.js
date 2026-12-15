@@ -1,4 +1,4 @@
-import {createTour} from "./tour.js";
+import {createTour} from "./tour.js?v=c3adce9298c4";
 
 const main = document.querySelector("#main");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -24,7 +24,11 @@ if (window.SVGAnimateElement && window.HTMLDialogElement && HTMLDialogElement.pr
 }
 
 function setupReader() {
-  const showResearch = createTour(reduced);
+  // On small screens both layouts keep their geometry during the crossfade.
+  const shelf = document.createElement("div");
+  shelf.className = "shelf";
+  research.querySelector("#projects").before(shelf);
+  const showResearch = createTour(reduced, shelf);
   const nav = [...document.querySelectorAll("nav a")];
   const abacus = document.querySelector(".abacus");
   const labels = ["Profile", ...nav.map(a => a.textContent)];
@@ -36,17 +40,7 @@ function setupReader() {
   let expanded = false;
   let active = -1;
   let destination;
-  let settled;
-
-  // A title can migrate from the bibliography to the same entry in the CV.
-  for (const [index, item] of records.entries()) {
-    const link = item.querySelector("h3 a");
-    const counterpart = [...cv.querySelectorAll(".cv-line a")].find(a => a.href === link.href);
-    if (counterpart) {
-      link.style.setProperty("--title-key", "paper-" + index);
-      counterpart.style.setProperty("--title-key", "paper-" + index);
-    }
-  }
+  let pendingFragment;
 
   // Minimize squared unused height, preserving reading order. The same
   // partition handles intact CV sections and individual bibliography entries.
@@ -211,20 +205,23 @@ function setupReader() {
   }
 
   function settle() {
+    if (pendingFragment) return;
     const y = main.scrollTop;
-    const distances = views.map((view, i) => Math.max(0, position(i) - y,
-      y + main.clientHeight - position(i) - view.offsetHeight));
+    const distances = views.map((view, i) => {
+      const top = position(i);
+      const bottom = top + Math.max(0, view.offsetHeight - main.clientHeight);
+      return Math.max(0, top - y, y - bottom);
+    });
     const index = distances.indexOf(Math.min(...distances));
     const target = destination;
     destination = null;
-    if (distances[index] > 2) {
-      main.scrollTo({top: position(index), behavior:"instant"});
-    }
     if (index !== sectionOf(locationTarget())) history.replaceState(null, "", "#" + ids[index]);
     if (active !== index || target) activate(index, target);
   }
 
   function go(target, instant = false) {
+    cancelAnimationFrame(pendingFragment);
+    pendingFragment = 0;
     const index = sectionOf(target);
     destination = target;
     const top = position(index);
@@ -241,10 +238,7 @@ function setupReader() {
     const target = document.getElementById(id);
     if (!target) return;
     if (location.hash !== "#" + id) history.pushState(null, "", "#" + id);
-    const cvChange = (views[active] === cv) !== cv.contains(target);
-    if (cvChange && document.startViewTransition && !reduced.matches) {
-      document.startViewTransition(() => go(target, true));
-    } else go(target);
+    go(target);
   }
 
   // Keep touch scrolling native. Convert a wheel burst into one deliberate turn
@@ -271,42 +265,47 @@ function setupReader() {
     if (target) go(target);
   }
 
+  let lastProgress;
   function scroll() {
     const y = main.scrollTop;
     const progress = Math.min(1, Math.max(0, y / position(1)));
-    main.style.setProperty("--open", progress);
-    main.classList.toggle("opened", progress > .55);
     const travel = y / Math.max(1, main.scrollHeight - main.clientHeight);
+    if (progress !== lastProgress) {
+      views[0].style.setProperty("--open", progress);
+      research.style.setProperty("--open", progress);
+      main.classList.toggle("opened", progress > 0);
+      shelf.toggleAttribute("inert", progress >= .5);
+      lastProgress = progress;
+    }
     abacus.style.setProperty("--read", Math.max(0, Math.min(1, travel)));
-    clearTimeout(settled);
-    settled = setTimeout(settle, 115);
   }
 
-  for (const tab of research.querySelectorAll(".work-figure a")) {
-    tab.append(Object.assign(document.createElement("span"), {textContent:tab.dataset.label}));
-  }
   footer.hidden = toggle.hidden = search.parentElement.hidden = false;
   document.body.classList.add("reader");
   history.scrollRestoration = "manual";
   filter();
   go(locationTarget(), true);
-  scroll();
   main.addEventListener("scroll", scroll, {passive:true});
-  window.addEventListener("wheel", wheel, {passive:false});
-  // Fragment navigation can also scroll a nested column. Align its owner
-  // after the browser has finished its own anchor placement.
-  function followFragment() {
-    requestAnimationFrame(() => go(locationTarget(), true));
+  if ("onscrollend" in main) {
+    main.addEventListener("scrollend", settle);
+  } else {
+    let settled;
+    main.addEventListener("scroll", () => {
+      clearTimeout(settled);
+      settled = setTimeout(settle, 115);
+    }, {passive:true});
   }
-  window.addEventListener("hashchange", followFragment);
+  window.addEventListener("wheel", wheel, {passive:false});
+  // Native fragment placement can briefly snap to the next section when
+  // the target is near a page boundary. Keep the requested hash until aligned.
+  function followFragment() {
+    cancelAnimationFrame(pendingFragment);
+    pendingFragment = requestAnimationFrame(() => go(locationTarget(), true));
+  }
+  window.addEventListener("popstate", followFragment);
   if (location.hash) window.addEventListener("load", followFragment, {once: true});
   document.addEventListener("click", event => {
     if (event.button || event.altKey || event.shiftKey || event.ctrlKey || event.metaKey) return;
-    if (active === 0 && event.target.closest("#projects figure a")) {
-      event.preventDefault();
-      navigate("research");
-      return;
-    }
     const link = event.target.closest('a[href^="#"]');
     if (!link || link.classList.contains("skip-link") || event.defaultPrevented) return;
     event.preventDefault();

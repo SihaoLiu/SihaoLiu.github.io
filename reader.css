@@ -10,6 +10,9 @@
   }
   .reader .site-header { position: static; background: var(--page); backdrop-filter: none; }
   .reader .site-footer { display: none; }
+  .reader :is(a, button) {
+    -webkit-tap-highlight-color: color-mix(in srgb, var(--link) 9%, transparent);
+  }
   .reader #main {
     --open: 0;
     --shelf: clamp(12rem, 34vh, 20rem);
@@ -66,12 +69,12 @@
     margin: auto;
     border-top: 1px solid var(--divider);
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
-    min-height: clamp(3rem, 7vh, 4.25rem);
+    height: clamp(3rem, 7vh, 4.25rem);
     font-size: .86rem;
   }
-  .reader-footer a { color: var(--text-2); padding: .65rem 0; }
+  .reader-footer a { color: var(--text-2); padding: .55rem 0; white-space: nowrap; }
   .reader-footer a:hover { color: var(--link); text-decoration: none; }
   .reader-footer .forward { grid-column: 3; justify-self: end; }
   .reader-footer .back { justify-self: start; }
@@ -200,7 +203,7 @@
   }
   @media (max-height: 42rem) {
     .reader .header-inner { padding-block: .3rem; }
-    .reader .reader-footer { min-height: 2.45rem; }
+    .reader .reader-footer { height: 2.6rem; }
     .reader .reader-footer a { padding-block: .3rem; }
     .reader #main > * { padding-block: .65rem; }
     .reader .cv-heading > p { display: none; }
@@ -270,7 +273,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes open-plate { from { opacity: 0; transform: translateY(.35rem) scale(.94); } }
-  #tour[open] { animation: open-plate .22s cubic-bezier(.22,.8,.35,1); }
+  #tour[open]:not(:has(.previous[hidden])) { animation: open-plate .22s cubic-bezier(.22,.8,.35,1); }
 }
 @media (max-width: 38rem) {
   .research-tools { gap: .8rem; }
@@ -291,7 +294,13 @@
 /* A shelf of three plates at rest, unfolding into a two-row catalogue.
    Space for the drawings is independent of which frame is showing. */
 @media screen {
-  .reader #research { display: flex; flex-direction: column; }
+  .reader #research {
+    --reveal: clamp(0, var(--open) * 2 - .5, 1);
+    display: flex;
+    flex-direction: column;
+  }
+  .reader .shelf { display: none; }
+  .reader .shelf .play-figure { min-width: 0; }
   .reader #research .section-head { margin-bottom: clamp(.55rem, 2vh, 1.45rem); }
   .motion-toggle { padding: .4rem; font-size: .85rem; color: var(--text-2); }
   .reader #projects {
@@ -316,7 +325,7 @@
   .reader #projects .project:not(.selected) p { max-width: 40ch; }
   .reader #projects .project:not(.selected) .plate { width: 51%; }
   .reader #projects .work-figure { margin: 0; width: 100%; }
-  .reader #projects .work-figure a {
+  .reader #projects .work-figure .play-figure {
     position: relative;
     display: grid;
     place-items: center;
@@ -332,48 +341,41 @@
   .reader #projects .project h3 { align-self: center; font-size: clamp(1.3rem, 2.4vw, 1.62rem); }
   .reader #projects .project-text p { margin: 0; min-height: 3em; font-size: .9rem; line-height: 1.48; }
   .reader #projects .sources { margin-top: .1rem; font-size: .82rem; }
-  .reader #projects .period, .reader #projects .work-figure span { display: none; }
+  .reader #projects .period { display: none; }
   .reader #project-gem5 { text-align: center; font-size: .8rem; margin-top: 1.25rem; }
   .reader #projects .project-text p, .reader #projects .sources,
   .reader #projects .project:not(.selected), .reader #project-gem5, .reader .motion-toggle {
-    opacity: clamp(0, var(--open) * 2 - .32, 1);
+    opacity: var(--reveal);
   }
-  .reader[data-view="top"] .motion-toggle, .reader #main:not(.opened) #projects .sources,
+  .reader #main:not(.opened) .motion-toggle, .reader #main:not(.opened) #projects .sources,
   .reader #main:not(.opened) #projects .project:not(.selected),
   .reader #main:not(.opened) #project-gem5 { visibility: hidden; }
-  .reader[data-view="top"] #projects .work-figure a { cursor: pointer; }
-  .reader #projects .plate { transition: opacity .24s, transform .36s; }
+  .reader .play-figure { width: 100%; cursor: zoom-in; }
+
   @media (prefers-reduced-motion: reduce) {
-    .reader #projects .plate, .reader nav a::after { transition: none; }
-    .reader .intro-body, .reader .identity { transform: none; }
+    .reader nav a::after { transition: none; }
   }
-  .reader #projects.animating .plate { opacity: 0; transform: scale(.82); }
+
   @keyframes unfold {
     0% { transform: scale(.84); opacity: 0; }
-    7%, 94% { transform: scale(1); opacity: 1; }
+    7%, 94% { transform: scale(1); opacity: var(--open); }
     100% { transform: scale(.93); opacity: 0; }
   }
-  .reader .scene { animation: unfold var(--cycle) ease-in-out both; }
+  /* Fade the animation over its static plate. The plate remains visible
+     through the handoff even when a navigation gesture cuts a cycle short. */
+  .reader .scene { background: var(--page); animation: unfold var(--cycle) ease-in-out both; }
   @media (prefers-reduced-motion: no-preference) {
     .reader .abacus .beads:nth-child(1) { transform: translateX(calc(clamp(0, var(--read, 0) * 3, 1) * 13px)); }
     .reader .abacus .beads:nth-child(2) { transform: translateX(calc(clamp(0, var(--read, 0) * 3 - 1, 1) * -11px)); }
     .reader .abacus .beads:nth-child(3) { transform: translateX(calc(clamp(0, var(--read, 0) * 3 - 2, 1) * 18px)); }
     .reader .intro-body, .reader .identity { transform: translateY(calc(var(--open) * 1rem)); opacity: calc(1 - var(--open)); }
-    .reader #projects:not(.animating) .selected .plate { transform: scale(calc(.89 + var(--open) * .11)); }
+    .reader #projects .selected .plate { transform: scale(calc(.89 + var(--open) * .11)); }
     .reader #projects .project-text p, .reader #projects .sources {
       transform: translateY(calc((1 - var(--open)) * 1.6rem));
     }
-    @supports (animation-timeline: view()) {
-      @keyframes develop { from { opacity: .24; } to { opacity: 1; } }
-      .reader #publications, .reader #cv {
-        animation: develop linear both;
-        animation-timeline: view();
-        animation-range: entry 0% entry 75%;
-      }
-    }
   }
   @media (max-height: 52rem) {
-    .reader #projects .work-figure a { height: clamp(4.3rem, calc(39vh - 12.25rem), 7.5rem); }
+    .reader #projects .work-figure .play-figure { height: clamp(4.3rem, calc(39vh - 12.25rem), 7.5rem); }
     .reader #projects .project { gap: .32rem; }
     .reader #projects .project-text p { font-size: .85rem; line-height: 1.36; }
     .reader #projects .project h3 { font-size: 1.38rem; }
@@ -384,19 +386,43 @@
     .reader #projects .sources { column-gap: .75rem; }
   }
   @media (max-width: 46rem) {
-    .reader #projects { gap: .8rem; }
-    .reader #projects .work-figure a { height: min(16vw, 5.5rem); }
-    .reader #projects .work-figure span { display: block; font: 1.13rem var(--serif); color: var(--text-1); }
-    .reader #projects .plate { width: 92%; }
-    .reader #projects .project h3, .reader #projects .project-text { display: none; }
-    .reader #main > #research { height: 100%; padding-top: 1rem; }
-    .reader #main.opened #projects {
+    .reader #main > #research {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      height: 100%;
+      padding-top: 1.2rem;
+    }
+    .reader #main .shelf, .reader #main #projects {
+      grid-area: 2 / 1;
+    }
+    .reader #main .shelf {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-self: start;
+      gap: .8rem;
+      z-index: 1;
+      font: 1.13rem var(--serif);
+      color: var(--text-1);
+      text-align: center;
+      opacity: calc(1 - var(--reveal));
+    }
+    .reader .shelf .plate {
+      display: block;
+      width: 86%;
+      height: min(13vw, 4.5rem);
+      margin: .3rem auto;
+      color: var(--line);
+    }
+    .reader #main .shelf[inert] { pointer-events: none; }
+    .reader #main:not(.opened) #projects { visibility: hidden; }
+    .reader #main #projects { opacity: var(--reveal); }
+    .reader #main #projects {
       grid-template-columns: 1fr;
       grid-template-rows: repeat(5, minmax(0, 1fr));
       gap: 0;
       min-height: 0;
     }
-    .reader #main.opened #projects .project {
+    .reader #main #projects .project {
       grid-column: 1;
       display: grid;
       grid-template-columns: 42% minmax(0, 1fr);
@@ -405,33 +431,33 @@
       text-align: left;
       min-height: 0;
     }
-    .reader #main.opened #projects .project + .project { border-top: 1px solid var(--divider); }
-    .reader #main.opened #projects .work-figure { grid-area: auto; height: 85%; }
-    .reader #main.opened #projects .work-figure a { height: 100%; }
-    .reader #main.opened #projects .scene { stroke-width: 3; }
-    .reader #main.opened #projects .work-figure span, .reader .scene text { display: none; }
-    .reader #main.opened #projects .project-text { display: block; }
-    .reader #main.opened #projects h3 { display: block; font-size: clamp(1.09rem, 4.6vw, 1.35rem); }
-    .reader #main.opened #projects p { margin-block: .18rem; font-size: .82rem; line-height: 1.34; min-height: 0; }
-    .reader #main.opened #projects .sources { font-size: .75rem; gap: .15rem .6rem; }
-    .reader #main.opened #projects .sources a::after { content: ""; }
+    .reader #main #projects .project + .project { border-top: 1px solid var(--divider); }
+    .reader #main #projects .work-figure { grid-area: auto; height: 85%; }
+    .reader #main #projects .work-figure .play-figure { height: 100%; }
+    .reader #main #projects .scene { stroke-width: 3; }
+    .reader .scene text { display: none; }
+    .reader #main #projects .project-text { display: block; }
+    .reader #main #projects h3 { display: block; font-size: clamp(1.09rem, 4.6vw, 1.35rem); }
+    .reader #main #projects p { margin-block: .18rem; font-size: .82rem; line-height: 1.34; min-height: 0; }
+    .reader #main #projects .sources { font-size: .75rem; gap: .15rem .6rem; }
+    .reader #main #projects .sources a::after { content: ""; }
     .reader #project-gem5 { margin-top: .6rem; font-size: .72rem; }
     .reader .cv-tools { font-size: .72rem; }
   }
   @media (max-width: 46rem) and (max-height: 48rem), (max-width: 23rem) {
-    .reader #main.opened #projects p { display: none; }
-    .reader #main.opened #projects .sources { margin-top: .3rem; }
-    .reader #main:not(.opened) #projects .work-figure a { height: min(12vw, 8vh); }
+    .reader #main #projects p { display: none; }
+    .reader #main #projects .sources { margin-top: .3rem; }
+    .reader .shelf .plate { height: min(12vw, 8vh); }
     .reader .intro-body { font-size: .88rem; }
     .reader .contacts { margin-top: .4rem; }
     .reader #main > .intro { padding-block: .6rem; }
     .reader .intro h1 { font-size: 2.4rem; }
     .reader #research .section-head { margin-bottom: .3rem; }
     .reader #project-gem5 { line-height: 1.38; }
-    .reader #main.opened #projects .work-figure { max-height: 15vh; }
+    .reader #main #projects .work-figure { max-height: 15vh; }
   }
   @media (min-width: 46.01rem) and (max-height: 43rem) {
-    .reader #projects .work-figure a { height: 13vh; }
+    .reader #projects .work-figure .play-figure { height: 13vh; }
     .reader #projects .project-text p { display: none; }
     .reader #projects .project h3 { font-size: 1.26rem; }
     .reader .intro-body { font-size: .95rem; }
@@ -451,8 +477,11 @@
     text-decoration-line: underline;
   }
   a[href*=".ucla.edu/"]:is(:hover, :focus-visible) { color: var(--ucla); }
-  .reader #projects article:is(:hover, :focus-within) :is(h3 a, .work-figure a) { color: var(--link); }
-  .reader #projects:not(.animating) article:is(:hover, :focus-within) .plate { translate: 0 -2px; }
+  .reader #projects article:is(:hover, :focus-within) :is(h3 a, .work-figure .play-figure) { color: var(--link); }
+  @media (prefers-reduced-motion: no-preference) {
+    .reader #projects .plate { transition: translate .18s; }
+    .reader #projects article:is(:hover, :focus-within) .plate { translate: 0 -2px; }
+  }
   .reader #papers button.venue {
     text-align: left;
     align-self: start;
@@ -515,25 +544,14 @@
 @media screen {
   #glance button { color: var(--link); font-size: .79rem; padding: .45rem 0 .05rem; }
   #glance button:hover { text-decoration: underline; }
-  .reader .cv h1 { view-transition-name: none; }
-  .reader[data-view="top"] #name, .reader[data-view="cv"] .cv-identity h1 { view-transition-name: author; }
-  .reader[data-view="top"] .contacts, .reader[data-view="cv"] .cv-links { view-transition-name: connections; }
-  .reader[data-view="publications"] #papers h3 a, .reader[data-view="cv"] .cv-line a {
-    view-transition-name: var(--title-key, none);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    ::view-transition-group(*) { animation-duration: .52s; animation-timing-function: cubic-bezier(.21,.75,.21,1); }
-    @keyframes gather { from { opacity: 0; transform: translateY(1rem); } }
-    .reader[data-view="cv"] .cv-body { animation: gather .42s cubic-bezier(.21,.75,.21,1) backwards; }
-  }
 }
 
 @media screen and (min-width: 80rem) and (min-height: 62rem) {
   html:has(.reader) { font-size: clamp(100%, min(1.16vw, 1.68vh), 175%); }
 }
 @media screen and (max-height: 33rem) {
-  .reader .reader-footer { min-height: 2rem; }
-  .reader #projects .work-figure a { height: 4.3rem; }
+  .reader .reader-footer { height: 2.5rem; }
+  .reader #projects .work-figure .play-figure { height: 4.3rem; }
   .reader .cv-tools button { padding: .1rem; }
 }
 
@@ -541,6 +559,7 @@
    catalogue keeps two rows of plates, with links under each illustration. */
 @media screen and (max-height: 33rem), screen and (max-width: 19rem) {
   .reader #main > .intro { min-height: 100%; }
+  .reader #main .shelf { display: none; }
 }
 @media screen and (orientation: landscape) and (max-height: 33rem) {
   .reader #main > .intro {
@@ -558,13 +577,13 @@
   .reader #main > #research { height: 100%; padding: .25rem 0; }
   .reader #research .section-head { margin: 0 0 .35rem; }
   .reader #research h2 { font-size: 1.62rem; }
-  .reader #main.opened #projects {
+  .reader #main #projects {
     grid-template-columns: repeat(6, minmax(0, 1fr));
     grid-template-rows: repeat(2, minmax(0, 1fr));
     gap: .25rem .65rem;
     min-height: 0;
   }
-  .reader #main.opened #projects .project {
+  .reader #main #projects .project {
     grid-column: span 2;
     display: flex;
     min-height: 0;
@@ -572,8 +591,8 @@
     text-align: center;
     border: 0;
   }
-  .reader #main.opened #projects .project:not(.selected) { grid-column: span 3; }
-  .reader #main.opened #projects .work-figure {
+  .reader #main #projects .project:not(.selected) { grid-column: span 3; }
+  .reader #main #projects .work-figure {
     grid-area: auto;
     flex: 1;
     min-height: 0;
@@ -581,10 +600,10 @@
     max-height: none;
     margin: 0;
   }
-  .reader #main.opened #projects .work-figure a { height: 100%; }
-  .reader #main.opened #projects .project-text { display: block; }
-  .reader #main.opened #projects .project h3 { display: block; font-size: 1rem; }
-  .reader #main.opened #projects .project p, .reader #projects .scene text { display: none; }
-  .reader #main.opened #projects .sources { justify-content: center; margin: 0; gap: .58rem; font-size: .7rem; }
+  .reader #main #projects .work-figure .play-figure { height: 100%; }
+  .reader #main #projects .project-text { display: block; }
+  .reader #main #projects .project h3 { display: block; font-size: 1rem; }
+  .reader #main #projects .project p, .reader #projects .scene text { display: none; }
+  .reader #main #projects .sources { justify-content: center; margin: 0; gap: .58rem; font-size: .7rem; }
   .reader #project-gem5 { font-size: .72rem; margin-top: .3rem; }
 }

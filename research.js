@@ -94,7 +94,7 @@ document.addEventListener("click", event => {
   if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   const project = link.closest("article");
-  const illustrated = project.querySelector(".work-figure a");
+  const illustrated = project.querySelector(".work-figure [data-title]");
   const source = illustrated.querySelector("template");
   figureViewer.querySelector("h2").textContent = illustrated.dataset.title;
   enlargedFigure.replaceChildren((source ? source.content : illustrated.querySelector("svg")).cloneNode(true));
