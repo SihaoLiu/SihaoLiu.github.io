@@ -1,6 +1,6 @@
 "use strict";
 // Pages open dark. A light choice made with the button is remembered until dark is chosen again;
-// the inline script in index.html restores it before paint.
+// the inline script in layout.html restores it before paint.
 const themeButton = document.getElementById("theme-toggle");
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
@@ -15,6 +15,12 @@ themeButton.addEventListener("click", () => {
   try {
     if (theme === "light") localStorage.setItem("theme", theme);
     else localStorage.removeItem("theme");
-  } catch {}
+  } catch (error) {}
   applyTheme(theme);
 });
+
+const printButton = document.querySelector(".print");
+if (printButton) {
+  printButton.hidden = false;
+  printButton.addEventListener("click", () => window.print());
+}

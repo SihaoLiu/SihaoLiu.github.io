@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 475" role="img" aria-labelledby="title desc">
+  <title id="title">Kimi Delta Attention on NVIDIA B300</title>
+  <desc id="desc">Speedup over FlashKDA for KDA with TIRx on six forward pass workloads. Each workload uses 8192 tokens. The geometric mean is 2.96 times the baseline.</desc>
+  <rect width="900" height="475" fill="white"/>
+  <g font-family="Arial, sans-serif" fill="#27231f">
+    <text x="42" y="48" font-size="27">Kimi Delta Attention on NVIDIA B300</text>
+    <text x="42" y="82" font-size="18">Forward pass, 8,192 tokens per workload. Speedup over FlashKDA.</text>
+    <g transform="translate(270 123)">
+      <g stroke="#e4dcd1"><path d="M0 0V261M135 0V261M270 0V261M405 0V261M540 0V261"/></g>
+      <g font-size="17" text-anchor="middle" fill="#62564b">
+        <text y="-8">0</text><text x="135" y="-8">1x</text><text x="270" y="-8">2x</text><text x="405" y="-8">3x</text><text x="540" y="-8">4x</text>
+      </g>
+      <g font-size="18" text-anchor="end">
+        <text x="-18" y="27">96 heads, fixed</text><text x="-18" y="70">96 heads, mixed</text><text x="-18" y="113">96 heads, uniform</text>
+        <text x="-18" y="156">64 heads, fixed</text><text x="-18" y="199">64 heads, mixed</text><text x="-18" y="242">64 heads, uniform</text>
+      </g>
+      <g fill="#8d302d">
+        <rect y="7" width="419.85" height="26"/><rect y="50" width="409.05" height="26"/><rect y="93" width="333.45" height="26"/>
+        <rect y="136" width="487.35" height="26"/><rect y="179" width="444.15" height="26"/><rect y="222" width="328.05" height="26"/>
+      </g>
+      <path stroke="#988c7e" stroke-dasharray="4 5" d="M135 0V259"/>
+      <g font-size="17">
+        <text x="431" y="27">3.11x</text><text x="420" y="70">3.03x</text><text x="345" y="113">2.47x</text>
+        <text x="498" y="156">3.61x</text><text x="455" y="199">3.29x</text><text x="339" y="242">2.43x</text>
+      </g>
+    </g>
+    <text x="42" y="416" font-size="20">KDA + TIRx &#183; geometric mean 2.96x</text>
+    <text x="42" y="448" font-size="16" fill="#675d54">Data from Humanfia, KDA&#178;, September 27, 2026. Higher is faster.</text>
+  </g>
+</svg>

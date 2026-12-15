@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Small original illustrations. The article links open the full source figures. -->
+  <defs>
+    <g id="block" stroke="currentColor" stroke-linejoin="round" fill="none">
+      <path d="M0-28 27-14V14L0 28-27 14V-14Z" fill="var(--page)"/>
+      <path d="M-27-14 0 0 27-14 0-28Z" fill="currentColor" fill-opacity=".16"/>
+      <path d="M0 0V28L27 14V-14Z" fill="currentColor" fill-opacity=".075"/>
+      <path d="M-18-18.7 9-4.7V23.3M-9-23.3 18-9.3V18.7M-9 23.3V-4.7L18-18.7M-18 18.7V-9.3L9-23.3M-27-4.7 0 9.3 27-4.7M-27 4.7 0 18.7 27 4.7" opacity=".55"/>
+    </g>
+    <g id="plane" fill="var(--page)" stroke="currentColor" stroke-linejoin="round">
+      <path d="M0-28 60 0 0 28-60 0Z"/>
+      <path d="M-60 0 0 28 60 0V4L0 32-60 4Z" fill="currentColor" fill-opacity=".28"/>
+      <path d="M-45-7 15 21M-30-14 30 14M-15-21 45 7M-15 21 45-7M-30 14 30-14M-45 7 15-21" opacity=".65"/>
+    </g>
+    <g id="router" stroke="currentColor">
+      <rect x="-9" y="-9" width="18" height="18" fill="var(--page)"/>
+      <rect x="-5" y="-5" width="10" height="10" fill="currentColor" fill-opacity=".23"/>
+    </g>
+  </defs>
+  <symbol id="humanize" viewBox="0 0 180 108">
+    <g fill="none" stroke="currentColor">
+      <path d="M27 48C16 16 110-9 145 24M153 60C164 92 70 117 35 84" stroke-dasharray="2 3"/>
+      <path d="M60 27C82 9 120 8 135 26m-10-2 11 3-1-11M120 81C98 99 60 100 45 82m10 2-11-3 1 11" stroke-width="1.4"/>
+      <path d="M70 54h40" stroke-dasharray="2 3"/>
+    </g>
+    <use href="#block" x="47" y="54"/>
+    <use href="#block" x="133" y="54"/>
+    <g fill="currentColor"><circle cx="90" cy="54" r="2.6"/><circle cx="104" cy="7" r="2"/><circle cx="76" cy="101" r="2"/></g>
+  </symbol>
+  <symbol id="loom" viewBox="0 0 180 108">
+    <path d="M30 32v42M60 18v42M90 4v42M120 18v42M150 32v42M60 46v42M120 46v42M90 60v42" stroke="currentColor" stroke-dasharray="2 3"/>
+    <use href="#plane" x="90" y="72"/>
+    <use href="#plane" x="90" y="52"/>
+    <use href="#plane" x="90" y="32"/>
+    <path d="M60 32 90 18 120 32 90 46Z" fill="currentColor" opacity=".35"/>
+  </symbol>
+  <symbol id="kda" viewBox="0 0 180 108">
+    <g transform="translate(80 54)" stroke="currentColor" stroke-width="1.25" fill="none">
+      <rect x="-37" y="-37" width="74" height="74" rx="3"/>
+      <path id="contacts" d="M-30-37v-9m10 9v-9m10 9v-9m10 9v-9m10 9v-9m10 9v-9m10 9v-9"/>
+      <use href="#contacts" transform="rotate(90)"/><use href="#contacts" transform="rotate(180)"/><use href="#contacts" transform="rotate(270)"/>
+      <path d="M-25-25H25V25H-25ZM-12.5-25V25M0-25V25M12.5-25V25M-25-12.5H25M-25 0H25M-25 12.5H25" fill="currentColor" fill-opacity=".08"/>
+      <path d="M-25-25H-12.5V-12.5H0V0H12.5V12.5H25V25H12.5V12.5H0V0H-12.5V-12.5H-25Z" fill="currentColor" opacity=".48"/>
+      <circle cx="41" cy="23" r="19" fill="var(--page)" stroke-width="1.6"/>
+      <path d="M41 9V23L51 30M38 0h6M41 0v4" stroke-width="1.8"/>
+    </g>
+  </symbol>
+  <symbol id="overnoc" viewBox="0 0 180 108">
+    <path d="M35 23H145V85H35ZM35 54H145M90 23V85M35 23 145 85M145 23 35 85" fill="none" stroke="currentColor"/>
+    <use href="#router" x="35" y="23"/><use href="#router" x="90" y="23"/><use href="#router" x="145" y="23"/>
+    <use href="#router" x="35" y="54"/><use href="#router" x="90" y="54"/><use href="#router" x="145" y="54"/>
+    <use href="#router" x="35" y="85"/><use href="#router" x="90" y="85"/><use href="#router" x="145" y="85"/>
+  </symbol>
+  <symbol id="dsa" viewBox="0 0 180 108">
+    <g transform="translate(90 49) scale(.82)">
+      <use href="#block" y="-24"/><use href="#block" x="-54" y="4"/><use href="#block" x="54" y="4"/><use href="#block" y="32"/>
+    </g>
+  </symbol>
+</svg>
